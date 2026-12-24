@@ -11,14 +11,11 @@ this is literally Dijkstra's algorithm
 #include <iostream>
 #include <queue>
 #include <tuple>
-#include <unordered_map>
 #include <unordered_set>
 
-using std::cout;
 using std::vector;
-
-using my_tup=std::tuple<int,int,int>;
-using adj=std::unordered_map<int, vector<std::tuple<int,int>>>;
+using my_tup=std::tuple<int,int>;
+using adj=vector<vector<my_tup>>;
 using q=std::priority_queue<my_tup, vector<my_tup>, std::greater<>>;
 
 class Solution {
@@ -27,38 +24,39 @@ class Solution {
         {
             int res = 0;
 
-            auto adj_list = buildAdjList(times);
+            auto adj_list = buildAdjList(times, n);
             std::unordered_set<int> seen;
 
             q min_heap;
 
-            //  dist, from, to 
-            min_heap.push({0,2,2});
+            //  dist, to 
+            min_heap.push({0,k});
 
             while (min_heap.size() > 0)
             {
-                auto node = std::move(min_heap.top());
+                auto node = min_heap.top();
+                min_heap.pop();
                 int dist = std::get<0>(node);
-                int from = std::get<1>(node);
-                //int to = std::get<2>(node);
+                int to = std::get<1>(node);
 
-                seen.insert(from);
+                if (seen.count(to) != 0)
+                    continue;
 
-                res += dist;
+                seen.insert(to);
+
+                res = std::max(dist,res);
 
                 // Pop all current nodes children
-                while (adj_list.count(from) > 0 && !adj_list[from].empty())
+                while (!adj_list[to].empty())
                 {
-                    auto nxt = std::move(adj_list[from].back());
-                    adj_list[from].pop_back();
+                    auto nxt = adj_list[to].back();
+                    adj_list[to].pop_back();
 
-                    int to = std::get<0>(nxt);
-                    int dist = std::get<1>(nxt);
+                    int nxt_node = std::get<0>(nxt);
+                    int nxt_dist = std::get<1>(nxt);
 
-                    min_heap.push({dist,from,to});
+                    min_heap.push({dist+nxt_dist,nxt_node});
                 }
-
-                min_heap.pop();
             }
 
             if (seen.size() == n)
@@ -67,19 +65,17 @@ class Solution {
             return -1;
         }
 
-        adj buildAdjList(vector<vector<int>>& times)
+        adj buildAdjList(vector<vector<int>>& times, int n)
         {
-            adj res;
+            adj res(n+1);
 
             for (auto&& time: times)
             {
                 auto from = time[0];
                 auto to = time[1];
                 auto dist = time[2];
-
-                res.insert({from, {}});
                 std::tuple tup{to,dist};
-                res[from].push_back(std::move(tup));
+                res[from].push_back(tup);
             }
 
             return res;
@@ -91,7 +87,8 @@ int main()
 
     Solution sol;
     vector<vector<int>> times{{2,1,1},{2,3,1},{3,4,1}};
-    sol.networkDelayTime(times, 4, 2);
+    auto res = sol.networkDelayTime(times, 4, 2);
+    std::cout << res << "\n";
 
     return 0;
 }
