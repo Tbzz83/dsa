@@ -26,13 +26,8 @@ public:
         if (!root)
             return res;
 
-        auto backtrack = [&res, targetSum] (auto&& self, vector<int> nums, TreeNode* node, int cur_sum)
+        auto backtrack = [&res, targetSum] (auto&& self, vector<int>& nums, TreeNode* node, int cur_sum)
         {
-            for (int i = 0; i < nums.size(); i++)
-            {
-                std::cout << nums[i];
-            }
-            std::cout << "\n";
             // Base case
             if (!node->left && !node->right && cur_sum == targetSum)
             {
@@ -68,7 +63,8 @@ public:
             }
         };
 
-        backtrack(backtrack, {root->val}, root, root->val);
+        vector<int> path{root->val};
+        backtrack(backtrack, path, root, root->val);
 
         return res;
     }
