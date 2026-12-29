@@ -7,6 +7,23 @@ using std::vector;
 using std::string;
 using std::unordered_map;
 
+/*
+We could trivially use a hash map and store substrings, but that uses quite a bit of 
+additional memory and will slow us down. We could also hash the substrings ourselves
+but we could run into collisions. Because we are lucky that there are only four unique
+characters (A,C,T,G) we can encode each to a decimal (0,1,2,3). Using bitwise ops we can
+then fit 10 of these characters (each using 2 bits to store its encoding) into a 32 bit
+integer.
+
+Eg. 'AACC' == 00,00,01,01 (bitwise) == 5 (decimal).
+
+To move our sliding window we can take a mask for all the extra space of our 32 bit int
+that we won't use. We need 20 bits of space to store our sequence, so our mask will be 
+twelve 1's followed by all zeroes, or 1111,1111,1111,0000,0000,0000,0000,0000 == 4293918720 (MASK).
+To add a new character, we shift everything left by two, and chop off any remaining ones past
+the 20 bit window using &= ~MASK. Then we can just & that value with the encoding of the next char.
+*/
+
 class Solution {
 public:
     vector<string> findRepeatedDnaSequences(string s) {
